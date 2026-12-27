@@ -1,0 +1,40 @@
+{
+  "name": "chassis/chassis",
+  "description": "Official Ubuntu base box for Chassis",
+  "versions": [
+    {
+      "version": "6.1.0",
+      "providers": [
+        {
+          "name": "virtualbox",
+          "architecture": "amd64",
+          "default_architecture": true,
+          "url": "https://github.com/Chassis/Chassis/releases/download/box-6.1.0/chassis-6.1.0-virtualbox-amd64.box",
+          "checksum_type": "sha256",
+          "checksum": "1ea14d32d3a071e3a61fc160a21755ca38d61b94488b9bfaa0df335cfcdd18d0"
+        }
+      ]
+    },
+    {
+      "version": "6.0.0",
+      "providers": [
+        {
+          "name": "virtualbox",
+          "architecture": "amd64",
+          "default_architecture": true,
+          "url": "https://github.com/Chassis/Chassis/releases/download/box-6.0.0/chassis-6.0.0-virtualbox-amd64.box",
+          "checksum_type": "sha256",
+          "checksum": "a23762790a424d9ede7feddce7b42a619256e4f84973be90ee12f0069935483b"
+        },
+        {
+          "name": "virtualbox",
+          "architecture": "arm64",
+          "default_architecture": false,
+          "url": "https://github.com/Chassis/Chassis/releases/download/box-6.0.0/chassis-6.0.0-virtualbox-arm64.box",
+          "checksum_type": "sha256",
+          "checksum": "7b2c254b8b235995bd974cc2cb042f0738c0e822d24f95e4c9bcca32c0dfd681"
+        }
+      ]
+    }
+  ]
+}
