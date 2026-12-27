@@ -12,6 +12,14 @@
           "url": "https://github.com/Chassis/Chassis/releases/download/bento-ubuntu-26.04-202606.01.0/bento-ubuntu-26.04-202606.01.0-virtualbox-amd64.box",
           "checksum_type": "sha256",
           "checksum": "53ed7f499684373644896eb88743b6961dc53f56317d089b999d301b13539491"
+        },
+        {
+          "name": "virtualbox",
+          "architecture": "arm64",
+          "default_architecture": false,
+          "url": "https://github.com/Chassis/Chassis/releases/download/bento-ubuntu-26.04-202606.01.0/bento-ubuntu-26.04-202606.01.0-virtualbox-arm64.box",
+          "checksum_type": "sha256",
+          "checksum": "a3a6f721e640f39455bdc1758597521f1d9d9ab7198491815d5585d26fed2033"
         }
       ]
     }
