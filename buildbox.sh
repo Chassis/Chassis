@@ -1,72 +1,63 @@
 #!/bin/bash
-# A script to build a new base box for Vagrant Cloud. This needs to be run
-# on the host computer and not inside the virtual machine.
+# Build a new Chassis base box. Run this on the host computer and not inside the
+# virtual machine. It only builds the box: use release-box.sh to publish it.
+#
+# Usage: bash buildbox.sh BOX_FILE
+#   e.g. bash buildbox.sh chassis.box
+#
+# Run this from a fresh clone of Chassis with `_mode: base` set in config.yaml, so
+# nothing from your own sites ends up in the box.
 
-# To run this just run `sh buildbox.sh` in the root directory of Chassis.
-# Please note that due to the size of the base boxes you'll want to have a connection with a good upload speed.
+set -euo pipefail
 
-# Store the virtual machines status.
-VM_STATUS=`vagrant status --machine-readable | grep state,running`
+fail() {
+	echo "Error: $*" >&2
+	exit 1
+}
 
-# Create a timestamp to use in the boxes filename.
-NOW=`date +%Y-%m-%d-%H:%M:%S`
-BOX="chassis/chassis"
-CHIP_TYPE=`uname -m`
+[ $# -eq 1 ] || fail "usage: bash buildbox.sh BOX_FILE"
+[ ! -e "$1" ] || fail "$1 already exists."
+BOX_FILE="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+cd "$(dirname "$0")"
 
-if [ $CHIP_TYPE == "arm64" ]; then
-	ARCHITECTURE="arm64"
-else
-	ARCHITECTURE="amd64"
-fi
+# Only build from a clean copy, as the box is made from whatever is in the VM.
+grep -qE '^_mode: *base *$' config.yaml || fail "set '_mode: base' in config.yaml first."
+for CONFIG in content/config.yaml content/config.local.yaml; do
+	[ ! -e "$CONFIG" ] || fail "$CONFIG would change the box. Use a fresh clone of Chassis."
+done
+STATUS=$(vagrant status --machine-readable)
+grep -q ',state,not_created' <<< "$STATUS" || fail "this copy of Chassis already has a VM. Use a fresh clone of Chassis."
 
-if [ ! $VM_STATUS ]; then
-	echo "\033[0;32mWe need to boot up your Vagrant box to ensure some files have been deleted before generating the new base box."
-	vagrant up
-fi
+LOG=$(mktemp)
+SSH_CONFIG=$(mktemp)
+trap 'rm -f "$LOG" "$SSH_CONFIG"' EXIT
 
-# Delete the chassis-provisioned and any custom config files as we don't want that in the base box.
-/usr/local/bin/vagrant ssh -- -c 'cd /home/vagrant; sudo apt-get update; sudo rm -f /etc/chassis-provisioned; sudo rm -f /vagrant/content/config.local.yaml; sudo rm -f /vagrant/content/config.yaml; '
+echo "Building the VM..."
+vagrant up --provider virtualbox 2>&1 | tee "$LOG"
+# Vagrant reports success even when Puppet fails, so check the output as well.
+! grep -q 'Error: ' "$LOG" || fail "provisioning failed. See the errors above."
 
-echo "\033[0;32mAny custom .yaml files have now been deleted.\033[0m"
+vagrant ssh-config > "$SSH_CONFIG"
+in_vm() {
+	ssh -n -F "$SSH_CONFIG" default "$1"
+}
 
-# Clear any logs and errors that might be on the box.
+echo "Checking the VM..."
+PHP_VERSION=$(sed -nE 's/^php: *([0-9.]+).*/\1/p' config.yaml)
+in_vm "php -r 'echo PHP_VERSION;'" | grep -q "^${PHP_VERSION//./\\.}" || fail "the VM isn't using PHP $PHP_VERSION."
+PHP_SERVICE="php$(cut -d . -f 1,2 <<< "$PHP_VERSION")-fpm"
+in_vm "systemctl is-active nginx mysql $PHP_SERVICE" || fail "a service isn't running."
+in_vm "curl -fsS -o /dev/null -H 'Host: vagrant.local' http://localhost/" || fail "the site doesn't load."
 
-/usr/local/bin/vagrant ssh -- -c 'cd /home/vagrant; sudo rm -f /etc/chassis-provisioned; sudo rm -f /var/log/php/*; sudo rm -f /var/log/nginx/*;'
+echo "Cleaning up the VM..."
+in_vm "sudo apt-get update"
+in_vm "sudo rm -f /etc/chassis-provisioned /etc/chassis-updated"
+in_vm "wp db drop --yes"
+in_vm "sudo sh /vagrant/cleanup.sh"
+in_vm "sudo sh -c 'rm -f /var/log/php/* /var/log/nginx/*'"
+in_vm "sudo sh /vagrant/minimise.sh"
 
-echo "\033[0;32mAny PHP and Nginx logs have been deleted.\033[0m"
-
-# Delete the WordPress database.
-
-/usr/local/bin/vagrant ssh -- -c 'cd /home/vagrant; wp db drop --yes'
-
-echo "\033[0;32mThe WordPress database has been successfully dropped.\033[0m"
-
-echo "\033[0;32mWe are now ready to halt the VM and generate the base box.\033[0m"
-
-# Clean up the items on the box we don't need.
-
-echo "\033[0;32mInitialising box cleanup...\033[0m"
-
-/usr/local/bin/vagrant ssh -- -c 'cd /home/vagrant; sudo sh /vagrant/cleanup.sh'
-
-echo "\033[0;32mBox cleanup completed.\033[0m"
-
-echo "\033[0;32mInitialising box minimisation...\033[0m"
-
-/usr/local/bin/vagrant ssh -- -c 'cd /home/vagrant; sudo sh /vagrant/minimise.sh'
-
-echo "\033[0;32mBox minimisation completed.\033[0m"
-
+echo "Packaging the box..."
 vagrant halt
-
-# The version number of the base box.
-VERSION=6.1.0
-
-## Build the base box
-vagrant package --output "chassis-$NOW.box"
-
-echo "\n\033[0;32mCommencing upload of the new $BOX version $VERSION for $PROVIDER to Vagrant Cloud...\033[0m"
-
-vagrant cloud publish $BOX $VERSION virtualbox chassis-$NOW.box --release --force --no-direct-upload --architecture $ARCHITECTURE
-
-echo "\n\033[0;32mUpload complete!\033[0m"
+vagrant package --output "$BOX_FILE"
+echo "Built $BOX_FILE"
