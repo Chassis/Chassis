@@ -122,10 +122,11 @@ What's in the box?
 
 By default we want to keep Chassis lean, below is a list of what we include:
 
+* `Ubuntu`_ (version 26.04)
 * `WordPress`_ (latest stable version)
-* `PHP`_ (version 8.1) (includes the `cURL <cURL extension_>`_ and `GD`_ extensions)
+* `PHP`_ (version 8.3) (includes the `cURL <cURL extension_>`_ and `GD`_ extensions)
 * `nginx`_
-* `MySQL`_
+* `MySQL`_ (version 8.4)
 * `WP-CLI`_ - A command line tool for WordPress.
 
 Some tools including `Git`_ and `cURL`_ are installed during setup, but you
@@ -136,6 +137,7 @@ Note that some tools like phpMyAdmin and Memcache are available instead as
 :doc:`extensions </extend>`, which are installed separately to keep
 Chassis fast.
 
+.. _Ubuntu: https://ubuntu.com/
 .. _WordPress: https://wordpress.org/
 .. _PHP: http://www.php.net/
 .. _cURL extension: http://www.php.net/manual/en/book.curl.php
@@ -155,6 +157,9 @@ from two core parts: :doc:`configuration </config>`, and
 
 Updating
 --------
+
+.. note::
+   If you're updating from Chassis 6 or older, follow :doc:`upgrade` first, as you'll need to back up your database.
 
 If you ever want to update Chassis, here's a quick two-step procedure::
 

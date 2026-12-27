@@ -77,7 +77,11 @@ To build and publish a new base box, a Chassis team member will need to do the f
 6. Wait for one of the Chassis team members to approve the Pull Request.
 
 Base boxes are built from Bento's Ubuntu boxes. Vagrant Cloud is closing, so we publish copies of those to
-`GitHub Releases`_ too, and Vagrant finds them using ``boxes/bento-ubuntu-24.04.json``.
+`GitHub Releases`_ too, and Vagrant finds them using ``boxes/bento-ubuntu-26.04.json``.
+
+GitHub's limit is 2 GB per file, and the original Ubuntu 26.04 boxes are larger than that. To make a smaller copy, run
+``bash shrink-bento-box.sh <box file or URL> <output file>``. It clears unused disk space and doesn't change any packages.
+You'll need an Apple Silicon Mac for arm64 boxes, and an Intel or AMD computer for amd64 boxes.
 
 You can also run the workflow without publishing to test a build. The box is attached to the workflow run for 7 days.
 

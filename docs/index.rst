@@ -39,6 +39,7 @@ User Guide
 
    intro
    quickstart
+   upgrade
    config
    guides
    contents
