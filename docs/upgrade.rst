@@ -30,6 +30,19 @@ Do this before you update Chassis. Run these commands in your Chassis folder::
 Check that ``chassis-7-upgrade.sql`` is in your Chassis folder and isn't empty before you continue. This only backs up
 your WordPress database. If you've added other databases, export those as well.
 
+.. note::
+   If you use the `db_backup`_ extension, update it before you replace your VM, as older versions stop ``vagrant up``
+   from finishing::
+
+      $ cd extensions/db_backup
+      $ git pull
+
+   It can also back up your database when you run ``vagrant destroy``, and restore it when you run ``vagrant up``. If you
+   see ``Backup saved to chassis-backup.sql`` when you destroy your VM, you can skip the import step below. We still
+   recommend making your own backup first.
+
+.. _db_backup: https://github.com/Chassis/db_backup
+
 Replace your VM
 ---------------
 
