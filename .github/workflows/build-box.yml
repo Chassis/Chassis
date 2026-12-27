@@ -39,6 +39,19 @@ jobs:
           [ -n "$VERSION" ] || { echo "::error::No version found in config.yaml"; exit 1; }
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
+      - name: Check the version isn't already published
+        if: ${{ inputs.publish }}
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          URL="https://github.com/$GITHUB_REPOSITORY/releases/download/box-$VERSION/chassis-$VERSION-virtualbox-amd64.box"
+          STATUS=$(curl -sSIL --retry 3 -o /dev/null -w '%{http_code}' "$URL")
+          case "$STATUS" in
+            404) echo "$VERSION hasn't been published yet." ;;
+            200) echo "::error::The $VERSION amd64 box is already published. Bump the version in config.yaml and docs/conf.py, or run this without publishing."; exit 1 ;;
+            *) echo "::error::Couldn't check whether $VERSION is published (HTTP $STATUS)."; exit 1 ;;
+          esac
+
       - name: Check the runner supports VMs
         run: |
           grep -qE 'vmx|svm' /proc/cpuinfo || { echo "::error::This runner doesn't support nested virtualization"; exit 1; }
