@@ -52,8 +52,16 @@ Vagrant.configure("2") do |config|
 end
 VAGRANTFILE
 
+if [[ "$BOX" == http*://* ]]; then
+	# Vagrant can mistake a box's URL for a catalog, so download it first.
+	echo "Downloading the box..."
+	curl -fL --retry 3 -o "$WORK_DIR/original.box" "$BOX"
+	BOX="$WORK_DIR/original.box"
+fi
+
 echo "Starting a VM from the box..."
 vagrant box add --name shrink-bento-box --provider virtualbox "$BOX"
+rm -f "$WORK_DIR/original.box"
 vagrant up --provider virtualbox
 vagrant ssh-config > "$WORK_DIR/ssh-config"
 in_vm() {
