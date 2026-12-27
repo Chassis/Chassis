@@ -3,6 +3,19 @@
   "description": "Official Ubuntu base box for Chassis",
   "versions": [
     {
+      "version": "7.0.0",
+      "providers": [
+        {
+          "name": "virtualbox",
+          "architecture": "amd64",
+          "default_architecture": true,
+          "url": "https://github.com/Chassis/Chassis/releases/download/box-7.0.0/chassis-7.0.0-virtualbox-amd64.box",
+          "checksum_type": "sha256",
+          "checksum": "14d180b9cb91c5b5600dc6ed8d4cd9746727df851563762869381e11a41c24bb"
+        }
+      ]
+    },
+    {
       "version": "6.1.0",
       "providers": [
         {
