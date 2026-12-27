@@ -12,7 +12,8 @@ define chassis::remove_php_version {
     '8.2',
     '8.3',
     '8.4',
-    '8.5'
+    '8.5',
+    '8.6'
     : {
       package { ["php${name}-fpm", "php${name}-cli", "php${name}-common"]:
         ensure => absent,
