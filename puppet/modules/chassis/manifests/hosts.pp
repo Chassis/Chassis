@@ -6,7 +6,7 @@ class chassis::hosts(
 
 	# Jammy Jellyfish configurations.
 	case $facts['os']['distro']['codename'] {
-		'jammy', 'noble' : {
+		'jammy', 'noble', 'resolute' : {
 			# Jammy Jellyfish has access to the python3-avahi package so install it.
 			package { 'python3-avahi':
 				ensure  => latest,
@@ -23,9 +23,18 @@ class chassis::hosts(
 			}
 		}
 	  default: {
+			# Ensure add-apt-repository is actually available.
+			if !defined(Package[$apt::ppa_package]) {
+				package { $apt::ppa_package:
+					ensure => latest,
+				}
+			}
 			# Add a PPA so we can ensure we install python3-avahi.
 			apt::ppa { 'ppa:yavdr/experimental-main':
-				require => Class['apt']
+				require => [
+					Package[$apt::ppa_package],
+					Class['apt'],
+				]
 			}
 			package { 'python3-avahi':
 				ensure  => latest,

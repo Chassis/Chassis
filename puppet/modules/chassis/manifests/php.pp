@@ -5,25 +5,34 @@ class chassis::php (
   $extensions = [],
   $version = '8.3',
 ) {
-  # Ensure add-apt-repository is actually available.
-  if !defined(Package[$apt::ppa_package]) {
-    package { $apt::ppa_package:
-      ensure => latest,
-    }
+  # Remove the frozen ondrej PPAs, and any manually added entry for the new
+  # repository, as apt fails if it's listed twice with different signing keys.
+  # Noble's add-apt-repository writes .sources files, older releases write .list.
+  $codename = $facts['os']['distro']['codename']
+  $old_php_sources = [
+    "ondrej-ubuntu-php-${codename}.list",
+    "ondrej-ubuntu-php-${codename}.sources",
+    "ondrej-ubuntu-php-qa-${codename}.list",
+    "ondrej-ubuntu-php-qa-${codename}.sources",
+    'php.list',
+    'php.sources',
+  ].map |$file| { "/etc/apt/sources.list.d/${file}" }
+
+  file { $old_php_sources:
+    ensure => absent,
+    notify => Class['apt::update'],
   }
 
-  apt::ppa { 'ppa:ondrej/php':
-    require => [
-      Package[$apt::ppa_package],
-      Class['apt'],
-    ],
-  }
-
-  apt::ppa { 'ppa:ondrej/php-qa':
-    require => [
-      Package[$apt::ppa_package],
-      Class['apt'],
-    ],
+  # See https://packages.sury.org/php/README.txt
+  apt::source { 'sury-php':
+    comment  => 'PHP packages from deb.sury.org',
+    location => 'https://packages.sury.org/php/',
+    repos    => 'main',
+    key      => {
+      'name'   => 'debsuryorg-archive-keyring.gpg',
+      'source' => 'https://packages.sury.org/php/apt.gpg',
+    },
+    require  => File[$old_php_sources],
   }
 
   if $version =~ /^(\d+)\.(\d+)$/ {
@@ -105,8 +114,7 @@ class chassis::php (
     notify          => Service["${php_package}-fpm"],
     require         => [
       Apt::Pin[$core_packages],
-      Apt::Ppa['ppa:ondrej/php'],
-      Apt::Ppa['ppa:ondrej/php-qa'],
+      Apt::Source['sury-php'],
       Class['apt::update'],
       Chassis::Remove_php_version[$php_versions_to_remove]
     ],
