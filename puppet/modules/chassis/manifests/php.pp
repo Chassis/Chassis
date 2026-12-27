@@ -59,8 +59,8 @@ class chassis::php (
     "${php_package}-readline",
   ]
 
-  # If PHP 8.5, exclude opcache
-  if ( $short_ver == '8.5') {
+  # From PHP 8.5 opcache is built into PHP, so there is no separate package.
+  if versioncmp($short_ver, '8.5') >= 0 {
     $common_packages = delete($common_packages_base, "${php_package}-opcache")
   } else {
     $common_packages = $common_packages_base
@@ -72,16 +72,13 @@ class chassis::php (
   # 8.0 and upwards comes bundled with php-json
   if ( $short_ver in ['7.4', '7.3', '7.2', '7.1', '7.0', '5.6']) {
     $packages = concat($common_packages, ["${php_package}-json"])
+  } else {
+    $packages = $common_packages
   }
 
   # Some of the Chassis extensions define php-cli so let's check for that to prevent failures.
   if ! defined( Package["${php_package}-cli"]) {
-    # Because we can't reassign variables in Puppet we have to do some more logic to come up with the core php packages.
-    if defined('$packages') {
-      $core_packages = concat($packages, ["${php_package}-cli"])
-    } else {
-      $core_packages = concat($common_packages, ["${php_package}-cli"])
-    }
+    $core_packages = concat($packages, ["${php_package}-cli"])
   } else {
     $core_packages = $packages
   }
@@ -89,7 +86,7 @@ class chassis::php (
   $prefixed_extensions = prefix( $extensions, "${php_package}-" )
 
   # Any array of all the versions of php that we support.
-  $php_versions = ['8.5', '8.4', '8.3', '8.2', '8.1', '8.0', '7.4', '7.3', '7.2', '7.1', '7.0', '5.6']
+  $php_versions = ['8.6', '8.5', '8.4', '8.3', '8.2', '8.1', '8.0', '7.4', '7.3', '7.2', '7.1', '7.0', '5.6']
 
   # Work out which version of php we should remove if we've swapped versions.
   $php_versions_to_remove = delete( $php_versions, $short_ver )
