@@ -1,5 +1,3 @@
-# Suppress the warnings the Ruby warnings Puppet causes on Focal Fossa.
-grep -qxF "export RUBYOPT='-W0'" /etc/environment || echo "export RUBYOPT='-W0'" >> /etc/environment
 if [[ $1 == "false" ]]; then
 	# Ignore mirrors completely
 	MIRROR=""
@@ -14,12 +12,13 @@ fi
 if [[ ! -f /etc/chassis-updated ]]; then
 	if [[ ! -z $MIRROR ]]; then
 		REPOS="main restricted universe multiverse"
+		CODENAME=$(. /etc/os-release && echo "$VERSION_CODENAME")
 
 		touch /tmp/mirrors-sources.list
-		echo "deb $MIRROR focal $REPOS"           >> /tmp/mirrors-sources.list
-		echo "deb $MIRROR focal-updates $REPOS"   >> /tmp/mirrors-sources.list
-		echo "deb $MIRROR focal-backports $REPOS" >> /tmp/mirrors-sources.list
-		echo "deb $MIRROR focal-security $REPOS"  >> /tmp/mirrors-sources.list
+		echo "deb $MIRROR $CODENAME $REPOS"           >> /tmp/mirrors-sources.list
+		echo "deb $MIRROR $CODENAME-updates $REPOS"   >> /tmp/mirrors-sources.list
+		echo "deb $MIRROR $CODENAME-backports $REPOS" >> /tmp/mirrors-sources.list
+		echo "deb $MIRROR $CODENAME-security $REPOS"  >> /tmp/mirrors-sources.list
 
 		# Add mirrors to the start
 		cat /tmp/mirrors-sources.list /etc/apt/sources.list > /tmp/apt-sources.list
