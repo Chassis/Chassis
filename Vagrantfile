@@ -9,6 +9,19 @@ class VagrantPlugins::ProviderVirtualBox::Action::Network
     end
 end
 
+# Vagrant 2.4.9 thinks every port is in use on macOS 26.7 and later, as a refused connection looks like it worked.
+# Asking for the remote address fails if it isn't really connected. See https://github.com/hashicorp/vagrant/issues/13845.
+require "vagrant/util/is_port_open"
+module Vagrant::Util::IsPortOpen
+    def is_port_open?(host, port)
+        Socket.tcp(host, port, connect_timeout: 0.1) { |socket| socket.remote_address }
+        true
+    rescue Errno::ETIMEDOUT, Errno::ECONNREFUSED, Errno::EHOSTUNREACH, Errno::ENETUNREACH,
+        Errno::EACCES, Errno::ENOTCONN, Errno::EALREADY, Errno::EINVAL
+        false
+    end
+end
+
 # Check that submodules have been loaded
 if not File.exist?(File.join(File.dirname(__FILE__), "puppet", "modules", "apt", ".git"))
 	puts "NOTICE: Submodules not found, updating for you"
