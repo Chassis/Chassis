@@ -1,0 +1,27 @@
+{
+  "name": "bento/ubuntu-24.04",
+  "description": "Copies of Bento's Ubuntu 24.04 boxes, used to build the Chassis base box",
+  "versions": [
+    {
+      "version": "202510.26.0",
+      "providers": [
+        {
+          "name": "virtualbox",
+          "architecture": "amd64",
+          "default_architecture": true,
+          "url": "https://github.com/Chassis/Chassis/releases/download/bento-ubuntu-24.04-202510.26.0/bento-ubuntu-24.04-202510.26.0-virtualbox-amd64.box",
+          "checksum_type": "sha256",
+          "checksum": "14ae82e423c270d1c03907faf90691b0fbd673b16bfc369a949808e4e6991b82"
+        },
+        {
+          "name": "virtualbox",
+          "architecture": "arm64",
+          "default_architecture": false,
+          "url": "https://github.com/Chassis/Chassis/releases/download/bento-ubuntu-24.04-202510.26.0/bento-ubuntu-24.04-202510.26.0-virtualbox-arm64.box",
+          "checksum_type": "sha256",
+          "checksum": "266ad783f4275a77753880b51e87f4c07505c84da742d4bd0b0bae63eef356c4"
+        }
+      ]
+    }
+  ]
+}

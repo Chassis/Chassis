@@ -37,8 +37,7 @@ By default, we use a box built with the default settings. This speeds up
 initial provisioning time and reduces disk usage by sharing the common parts
 of the VM.
 
-The ``normal`` box will use the Chassis box that we've built and uploaded to
-Vagrant Cloud which uses PHP 7.4.
+The ``normal`` box will use the Chassis box that we've built, which uses PHP 8.3.
 
 To create a customised base box for your project you could have create a `config.local.yaml` file as follows::
 
@@ -60,14 +59,21 @@ To create a customised base box for your project you could have create a `config
         - chassis/tester
         - chassis/sequelpro
 
-If you have your own box in Vagrant Cloud or you wish to use another vendors Vagrant Cloud box then you can use a
-`custom` box in your `config.local.yaml`::
+Vagrant downloads the ``normal`` and ``base`` boxes from our `GitHub releases`_.
+
+If you have your own box or you wish to use another vendor's box, add it to Vagrant first with the box's URL::
+
+    vagrant box add --name example/my-box https://example.com/my-box.box
+
+Then use it as a `custom` box in your `config.local.yaml`::
 
     # Values: normal, base, custom
     _mode: custom
 
     # The box you'd like to use.
-    box: bento/ubuntu-21.10
+    box: example/my-box
+
+.. _GitHub releases: https://github.com/Chassis/Chassis/releases
 
 wp-config.php
 -------------
@@ -88,7 +94,7 @@ PHP Version
 
 .. py:data:: php
 
-PHP 7.4 is included with Chassis by default, plus we register the additional
+PHP 8.3 is included with Chassis by default, plus we register the additional
 repositories for the other versions. We don't download them all automatically,
 to avoid extra download times, but switching is still pretty fast as we
 pre-register the APT repositories.
@@ -100,7 +106,7 @@ To switch to 5.6 for example:
 
 You can use either a two-part version (``5.6``) or a three-part version
 (``5.6.1``) if you want to pick specifc versions. We support any version between
-5.6.0 and 8.5.x.
+5.6.0 and 8.6.x.
 
 --------------------
 PHP File Upload Size
