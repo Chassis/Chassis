@@ -30,3 +30,4 @@ wp-cli.yml
 /puppet/manifests/*.pp
 # Ignore multisite functions.
 /local-config-hosts.php
+/*.log
