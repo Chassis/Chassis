@@ -41,7 +41,12 @@ $mysql_defaults = {
 	mysqld => {
 		'collation-server'              => $config[database][collation],
 		'character-set-server'          => $config[database][charset],
-		'default_authentication_plugin' => 'mysql_native_password'
+		# Chassis uses mysql_native_password for its database users. MySQL 8.0 and 8.4
+		# need different settings for that, and ignore unknown ones that start with loose_.
+		'loose_default_authentication_plugin' => 'mysql_native_password',
+		'loose_mysql_native_password'         => 'ON',
+		# Leaves out the MySQL module's `ssl` setting, which MySQL 8.4 doesn't support.
+		'ssl-disable'                         => true,
 	},
 }
 

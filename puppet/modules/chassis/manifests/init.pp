@@ -24,6 +24,26 @@ class chassis {
 		}
 	}
 
+	# Resolute Raccoon configurations.
+	if $facts['os']['distro']['codename'] == 'resolute' {
+		# By default every boot waits two minutes for a DNS check that never finishes,
+		# so wait for a working network connection instead.
+		file { '/etc/systemd/system/systemd-networkd-wait-online.service.d':
+			ensure => directory,
+		}
+		file { '/etc/systemd/system/systemd-networkd-wait-online.service.d/zz-chassis.conf':
+			content => "[Service]\nExecStart=\nExecStart=/usr/lib/systemd/systemd-networkd-wait-online --any --timeout=30\n",
+			notify  => Exec['systemctl-daemon-reload'],
+		}
+
+		# This is installed with sendmail, but it's only for Postfix and it crashes with Python 3.14.
+		service { 'postfix-mta-sts-resolver':
+			ensure  => stopped,
+			enable  => false,
+			require => Package['sendmail'],
+		}
+	}
+
 	exec {'restart-avahi':
 		path        => '/bin',
 		command     => 'systemctl restart avahi-daemon.service',

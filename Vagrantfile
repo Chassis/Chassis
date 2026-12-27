@@ -127,14 +127,14 @@ Vagrant.configure("2") do |config|
 		config.vm.box_download_insecure = true
 		# Use the Chassis box we've built with the default config.
 		config.vm.box = "chassis/chassis"
-		config.vm.box_version = ">= 6.0, < 7.0"
+		config.vm.box_version = ">= 7.0, < 8.0"
 		config.vm.box_url = File.join(__dir__, "boxes", "chassis.json")
 	elsif CONF['_mode'] == "custom"
 		config.vm.box = CONF['box']
 	else
 		# We <3 Ubuntu LTS
-		config.vm.box = 'bento/ubuntu-24.04'
-		config.vm.box_url = File.join(__dir__, "boxes", "bento-ubuntu-24.04.json")
+		config.vm.box = 'bento/ubuntu-26.04'
+		config.vm.box_url = File.join(__dir__, "boxes", "bento-ubuntu-26.04.json")
 	end
 
 	config.vm.provider "parallels" do |prl|
