@@ -12,6 +12,14 @@
           "url": "https://github.com/Chassis/Chassis/releases/download/box-6.1.0/chassis-6.1.0-virtualbox-amd64.box",
           "checksum_type": "sha256",
           "checksum": "1ea14d32d3a071e3a61fc160a21755ca38d61b94488b9bfaa0df335cfcdd18d0"
+        },
+        {
+          "name": "virtualbox",
+          "architecture": "arm64",
+          "default_architecture": false,
+          "url": "https://github.com/Chassis/Chassis/releases/download/box-6.1.0/chassis-6.1.0-virtualbox-arm64.box",
+          "checksum_type": "sha256",
+          "checksum": "3202958c01bb407152254de9aeedada433507799017bc8698accd20d6b119b91"
         }
       ]
     },
